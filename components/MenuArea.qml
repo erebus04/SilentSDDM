@@ -39,7 +39,7 @@ Item {
                     popup.open();
                 }
             }
-            tooltipText: "Change session"
+            tooltipText: "Sitzung wechseln"
 
             Popup {
                 id: popup
@@ -136,7 +136,7 @@ Item {
                     popup.open();
                 }
             }
-            tooltipText: "Change keyboard layout"
+            tooltipText: "Tastaturbelegung wechseln"
             label: showLabel ? (keyboard && keyboard.layouts && keyboard.currentLayout >= 0 && keyboard.currentLayout < keyboard.layouts.length ? keyboard.layouts[keyboard.currentLayout].shortName.toUpperCase() : "") : ""
 
             Connections {
@@ -240,7 +240,7 @@ Item {
             onClicked: {
                 loginScreen.showKeyboard = !loginScreen.showKeyboard;
             }
-            tooltipText: "Toggle virtual keyboard"
+            tooltipText: "Bildschirmtastatur ein-/ausblenden"
         }
     }
 
@@ -270,7 +270,7 @@ Item {
             onClicked: {
                 popup.open();
             }
-            tooltipText: "Power options"
+            tooltipText: "Ein/Aus"
 
             Popup {
                 id: popup

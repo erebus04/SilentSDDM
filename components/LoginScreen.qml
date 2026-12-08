@@ -54,7 +54,7 @@ Item {
             safeStateChange("authenticating");
             sddm.login(user, password.text, sessionIndex);
         } else {
-            loginMessage.warn(textConstants.promptUser || "Enter your user!", "error");
+            loginMessage.warn(textConstants.promptUser || "Benutzernamen eingeben!", "error");
         }
     }
     Connections {
@@ -63,7 +63,7 @@ Item {
         }
         function onLoginFailed() {
             safeStateChange("normal");
-            loginMessage.warn(textConstants.loginFailed || "Login failed", "error");
+            loginMessage.warn(textConstants.loginFailed || "Anmeldung fehlgeschlagen", "error");
             password.text = "";
         }
         function onInformationMessage(message) {
@@ -80,7 +80,7 @@ Item {
 
     function updateCapsLock() {
         if (root.capsLockOn && loginScreen.state !== "authenticating") {
-            loginMessage.warn(textConstants.capslockWarning || "Caps Lock is on", "warning");
+            loginMessage.warn(textConstants.capslockWarning || "Feststelltaste ist aktiv", "warning");
         } else {
             loginMessage.clear();
         }
@@ -405,7 +405,7 @@ Item {
 
                 Component.onCompleted: {
                     if (root.capsLockOn)
-                        loginMessage.warn(textConstants.capslockWarning || "Caps Lock is on", "warning");
+                        loginMessage.warn(textConstants.capslockWarning || "Feststelltaste ist aktiv", "warning");
 
                     if (Config.loginAreaPosition === "left") {
                         anchors.left = parent.left;
@@ -433,7 +433,7 @@ Item {
                     clear();
                     text = message;
                     color = type === "error" ? Config.warningMessageErrorColor : (type === "warning" ? Config.warningMessageWarningColor : Config.warningMessageNormalColor);
-                    if (message === (textConstants.capslockWarning || "Caps Lock is on"))
+                    if (message === (textConstants.capslockWarning || "Feststelltaste ist aktiv"))
                         capslockWarning = true;
                 }
 
