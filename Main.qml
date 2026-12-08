@@ -2,7 +2,6 @@ import "."
 import QtQuick
 import SddmComponents
 import QtQuick.Effects
-import QtMultimedia
 import "components"
 
 Item {
@@ -131,7 +130,8 @@ Item {
 
             function updateVideo() {
                 if (isVideo && tsource.toString().length > 0) {
-                    backgroundVideo.source = Qt.resolvedUrl("backgrounds/" + tsource);
+                    if (backgroundVideoLoader.item)
+                        backgroundVideoLoader.item.source = Qt.resolvedUrl("backgrounds/" + tsource);
 
                     if (placeholder.length > 0)
                         source = "backgrounds/" + placeholder;
@@ -160,45 +160,26 @@ Item {
                 anchors.fill: parent
                 anchors.margins: 0
                 color: root.state === "lockState" && Config.lockScreenUseBackgroundColor ? Config.lockScreenBackgroundColor : root.state === "loginState" && Config.loginScreenUseBackgroundColor ? Config.loginScreenBackgroundColor : "black"
-                visible: parent.displayColor || (backgroundVideo.visible && parent.placeholder.length === 0)
+                visible: parent.displayColor || (backgroundVideoLoader.visible && parent.placeholder.length === 0)
             }
 
-            // TODO: This is slow af. Removing the property bindings and doing everything at startup should help.
-            Video {
-                id: backgroundVideo
+            // MikOS: Der Videohintergrund wird nur geladen, wenn der Hintergrund ein Video ist.
+            // Vorher wurde das Video-Element immer angelegt, was die Multimedia-Unterstuetzung
+            // auch bei einem Standbild gestartet hat.
+            Loader {
+                id: backgroundVideoLoader
                 anchors.fill: parent
-                visible: parent.isVideo && !parent.displayColor
+                active: parent.isVideo
+                visible: active && !parent.displayColor
                 enabled: visible
-                autoPlay: false
-                loops: MediaPlayer.Infinite
-                muted: true
-                fillMode: {
-                    if (Config.backgroundFillMode === "stretch") {
-                        return VideoOutput.Stretch;
-                    } else if (Config.backgroundFillMode === "fit") {
-                        return VideoOutput.PreserveAspectFit;
-                    } else {
-                        return VideoOutput.PreserveAspectCrop;
-                    }
-                }
-
-                onSourceChanged: {
-                    if (source && source.toString().length > 0) {
-                        Qt.callLater(backgroundVideo.play);
-                    }
-                }
-                onErrorOccurred: function (error) {
-                    if (error !== MediaPlayer.NoError && (!backgroundImage.placeholder || backgroundImage.placeholder.length === 0)) {
-                        backgroundImage.displayColor = true;
-                    }
-                }
-            }
-
-            // Overkill, but fine...
-            Component.onDestruction: {
-                if (backgroundVideo) {
-                    backgroundVideo.stop();
-                    backgroundVideo.source = "";
+                source: "components/BackgroundVideo.qml"
+                onLoaded: {
+                    item.fillModeName = Config.backgroundFillMode;
+                    item.failed.connect(function () {
+                        if (!backgroundImage.placeholder || backgroundImage.placeholder.length === 0)
+                            backgroundImage.displayColor = true;
+                    });
+                    backgroundImage.updateVideo();
                 }
             }
         }
