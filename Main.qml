@@ -114,8 +114,15 @@ Item {
             property bool displayColor: root.state === "lockState" && Config.lockScreenUseBackgroundColor || root.state === "loginState" && Config.loginScreenUseBackgroundColor
             property string placeholder: Config.animatedBackgroundPlaceholder // Idea stolen from astronaut-theme. Not a fan of it, but works...
 
+            // MikOS: Ein Hintergrund mit absolutem Pfad (vom Benutzer gewählt, siehe mikos-sddm:
+            // sddm-hintergrund) liegt außerhalb von backgrounds/.
+            function backgroundUrl(name) {
+                var n = name.toString();
+                return n.charAt(0) === "/" ? "file://" + n : "backgrounds/" + n;
+            }
+
             anchors.fill: parent
-            source: !isVideo ? "backgrounds/" + tsource : ""
+            source: !isVideo ? backgroundUrl(tsource) : ""
             cache: true
             mipmap: true
             fillMode: {
@@ -131,10 +138,10 @@ Item {
             function updateVideo() {
                 if (isVideo && tsource.toString().length > 0) {
                     if (backgroundVideoLoader.item)
-                        backgroundVideoLoader.item.source = Qt.resolvedUrl("backgrounds/" + tsource);
+                        backgroundVideoLoader.item.source = Qt.resolvedUrl(backgroundUrl(tsource));
 
                     if (placeholder.length > 0)
-                        source = "backgrounds/" + placeholder;
+                        source = backgroundUrl(placeholder);
                 }
             }
 
@@ -146,9 +153,10 @@ Item {
             }
             onStatusChanged: {
                 if (status === Image.Error) {
-                    if (source !== "backgrounds/default.jpg" && source !== "") {
-                        source = "backgrounds/default.jpg";
-                    } else if (source === "backgrounds/default.jpg") {
+                    // MikOS: Ersatz ist der eigene Hintergrund (default.jpg liefert das Paket nicht aus)
+                    if (source !== "backgrounds/mikos.png" && source !== "") {
+                        source = "backgrounds/mikos.png";
+                    } else if (source === "backgrounds/mikos.png") {
                         // If even default fails, show color background
                         displayColor = true;
                     }
